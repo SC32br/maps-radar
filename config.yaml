@@ -1,0 +1,31 @@
+# Maps Radar: city + queries for map search
+
+city: Брянск
+lat: 53.2434
+lon: 34.3640
+zoom: 13
+
+queries:
+  - геодезия
+  - фундамент
+  - сваи
+
+providers:
+  - 2gis
+  - yandex
+  - google
+
+browser:
+  headless: false
+  channel: chrome
+  window_size: "1920,1080"
+
+collect:
+  sleep_sec: 0.5
+  max_pages: 5
+  max_cards: 200
+  max_sites: 40
+
+exclude_keywords:
+  - кадастр
+  - межевание

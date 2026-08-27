@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Maps Radar</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>Maps Radar</strong>
+      <span>{{ site_host }}</span>
+    </div>
+    <nav>
+      <span class="user">{{ login }}</span>
+      <a href="/logout" class="btn-small">Выход</a>
+    </nav>
+  </header>
+
+  <main class="dashboard">
+    <section class="filters">
+      <h2>Фильтры</h2>
+      <form id="filter-form">
+        <label>
+          Город
+          <select name="city" id="f-city">
+            <option value="">Все</option>
+            {% for c in filters.cities %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Запрос
+          <select name="query" id="f-query">
+            <option value="">Все</option>
+            {% for q in filters.queries %}
+            <option value="{{ q }}">{{ q }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Источник
+          <select name="source" id="f-source">
+            <option value="">Все</option>
+            {% for s in filters.sources %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Сайт
+          <select name="has_website" id="f-website">
+            <option value="">Все</option>
+            <option value="1">Есть</option>
+            <option value="0">Нет</option>
+          </select>
+        </label>
+        <label>
+          Телефон
+          <select name="has_phone" id="f-phone">
+            <option value="">Все</option>
+            <option value="1">Есть</option>
+            <option value="0">Нет</option>
+          </select>
+        </label>
+        <label>
+          Статус
+          <select name="status" id="f-status">
+            <option value="">Все</option>
+            {% for k, v in status_labels.items() %}
+            <option value="{{ k }}">{{ v }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit" class="btn">Применить</button>
+        <a href="/export/csv" id="export-link" class="btn btn-outline">CSV</a>
+      </form>
+    </section>
+
+    <section class="feed">
+      <h2>Фирмы <span id="total-count"></span></h2>
+      <table id="firms-table">
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Город</th>
+            <th>Рубрика</th>
+            <th>Телефон</th>
+            <th>Сайт</th>
+            <th>Источник</th>
+            <th>Рейтинг</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="firms-body">
+        </tbody>
+      </table>
+      <div class="pagination">
+        <button id="prev-page" class="btn-small" disabled>Назад</button>
+        <span id="page-info"></span>
+        <button id="next-page" class="btn-small" disabled>Вперед</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusLabels = {{ status_labels | tojson | safe }};
+    const csrf = "{{ csrf }}";
+    const pageSize = 50;
+    let currentPage = 0;
+    let totalFirms = 0;
+
+    function getFilters() {
+      return {
+        city: document.getElementById('f-city').value,
+        query: document.getElementById('f-query').value,
+        source: document.getElementById('f-source').value,
+        has_website: document.getElementById('f-website').value,
+        has_phone: document.getElementById('f-phone').value,
+        status: document.getElementById('f-status').value,
+      };
+    }
+
+    function buildQueryString(filters, offset) {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(filters)) {
+        if (v) params.set(k, v);
+      }
+      params.set('limit', pageSize);
+      params.set('offset', offset);
+      return params.toString();
+    }
+
+    function updateExportLink() {
+      const filters = getFilters();
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(filters)) {
+        if (v) params.set(k, v);
+      }
+      const link = document.getElementById('export-link');
+      link.href = '/export/csv?' + params.toString();
+    }
+
+    async function loadFirms() {
+      const filters = getFilters();
+      const offset = currentPage * pageSize;
+      const qs = buildQueryString(filters, offset);
+
+      try {
+        const resp = await fetch('/api/firms?' + qs);
+        const data = await resp.json();
+        totalFirms = data.total;
+        renderFirms(data.firms);
+        updatePagination();
+      } catch (e) {
+        console.error('Failed to load firms:', e);
+      }
+    }
+
+    function renderFirms(firms) {
+      const tbody = document.getElementById('firms-body');
+      tbody.innerHTML = '';
+
+      for (const f of firms) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><a href="/card/${f.id}">${escapeHtml(f.name)}</a></td>
+          <td>${escapeHtml(f.city || '')}</td>
+          <td>${escapeHtml(f.rubric || '')}</td>
+          <td>${escapeHtml(f.phone || '')}</td>
+          <td>${f.website ? `<a href="${escapeHtml(f.website)}" target="_blank" rel="noopener">Сайт</a>` : ''}</td>
+          <td>${escapeHtml(f.source || '')}</td>
+          <td>${f.rating ? f.rating.toFixed(1) : ''}</td>
+          <td><span class="status status-${f.status}">${statusLabels[f.status] || f.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('total-count').textContent = `(${totalFirms})`;
+    }
+
+    function updatePagination() {
+      const totalPages = Math.ceil(totalFirms / pageSize);
+      document.getElementById('page-info').textContent = `${currentPage + 1} / ${totalPages || 1}`;
+      document.getElementById('prev-page').disabled = currentPage === 0;
+      document.getElementById('next-page').disabled = currentPage >= totalPages - 1;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('filter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentPage = 0;
+      updateExportLink();
+      loadFirms();
+    });
+
+    document.getElementById('prev-page').addEventListener('click', () => {
+      if (currentPage > 0) {
+        currentPage--;
+        loadFirms();
+      }
+    });
+
+    document.getElementById('next-page').addEventListener('click', () => {
+      const totalPages = Math.ceil(totalFirms / pageSize);
+      if (currentPage < totalPages - 1) {
+        currentPage++;
+        loadFirms();
+      }
+    });
+
+    loadFirms();
+  </script>
+</body>
+</html>

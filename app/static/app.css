@@ -1,0 +1,424 @@
+:root {
+  --bg: #f5f5f5;
+  --card-bg: #fff;
+  --text: #222;
+  --text-muted: #666;
+  --border: #ddd;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+header .brand strong {
+  font-size: 18px;
+}
+
+header .brand span {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+header nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.user {
+  color: var(--text-muted);
+}
+
+.btn, .btn-small, .btn-outline {
+  display: inline-block;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--primary-hover);
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Auth page */
+body.auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+body.auth .card {
+  background: var(--card-bg);
+  padding: 32px;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 380px;
+}
+
+body.auth .brand {
+  margin-bottom: 24px;
+}
+
+body.auth .brand strong {
+  font-size: 20px;
+}
+
+body.auth .brand span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+body.auth h1 {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+
+body.auth .lead {
+  color: var(--text-muted);
+  margin: 0 0 20px;
+}
+
+body.auth .err {
+  color: var(--danger);
+  background: #fef2f2;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+
+body.auth form label {
+  display: block;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+body.auth form input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 15px;
+}
+
+body.auth .pass-row {
+  display: flex;
+  gap: 8px;
+}
+
+body.auth .pass-row input {
+  flex: 1;
+}
+
+body.auth .eye {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+body.auth .go {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+}
+
+.credit {
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.credit a {
+  margin-left: 8px;
+}
+
+/* Dashboard */
+main.dashboard {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.filters {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+}
+
+.filters h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.filters form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.filters select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  min-width: 120px;
+}
+
+.feed {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: var(--radius);
+}
+
+.feed h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.feed h2 span {
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+tr:hover {
+  background: #f9f9f9;
+}
+
+.status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-new {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.status-watching {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-take {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.status-reject {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-done {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.pagination {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+/* Card page */
+main.card-page {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+main.card-page h1 {
+  margin: 0 0 24px;
+}
+
+.firm-info {
+  background: var(--card-bg);
+  padding: 24px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+}
+
+.info-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+}
+
+.info-row .label {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.status-section {
+  background: var(--card-bg);
+  padding: 24px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+}
+
+.status-section h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.status-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.status-section label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.status-section select,
+.status-section textarea {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.status-section textarea {
+  resize: vertical;
+}
+
+#status-msg {
+  color: var(--success);
+  font-size: 14px;
+}
+
+.meta {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .filters form {
+    flex-direction: column;
+  }
+
+  .filters select {
+    width: 100%;
+  }
+
+  table {
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 8px;
+  }
+
+  .info-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,76 @@
+# maps-radar
+
+Local firms from 2GIS, Yandex Maps, and Google Maps. Dashboard for calling from firm cards. HITL statuses.
+
+- GitHub: https://github.com/SC32br/maps-radar
+- Author: Sergey Nozdrov (SC32br)
+- License: MIT
+- Not GitHub Pages: FastAPI process, SQLite, Jinja. Pages cannot host it.
+
+Read this before cloning or answering questions about the repo.
+
+## Product
+Maps lead desk. City + keywords to find firms. Dashboard shows cards with name, address, phone, website, rating. Human calls from the card. Status: new / watching / take / reject / done. CSV export.
+
+INN is not on map cards. Stub hook for later DaData match by name+address.
+
+## Three providers, ZERO API keys
+
+No API keys required.
+
+- 2GIS: Playwright system Chrome (channel="chrome"). Parse initialState JSON from page HTML. Phones/site/email in contact_groups on firm card page, not in search listing.
+- Yandex Maps: HTTP without browser. Parse embedded JSON (requestQuery + items). If Yandex moves the JSON anchor, collector breaks.
+- Google Maps: Playwright system Chrome. tbm=map endpoint, parse nested arrays. May return empty from datacenter IPs.
+
+No Catalog API, no Places API, no public website keys.
+
+## Stack
+Python 3.11+, FastAPI, Jinja2, SQLite, httpx, Playwright. Package: `app`. Entry: `app.main:app`.
+
+CLI:
+- `python -m app.collect` - collect from map providers
+- `python -m app.enrich` - extract emails from firm websites
+- `uvicorn app.main:app` - start dashboard
+
+## Env (names only)
+SITE_HOST, APP_BIND, APP_PORT,
+DASHBOARD_LOGIN, DASHBOARD_PASSWORD,
+SESSION_SECRET,
+DATA_DIR
+
+No map API keys. Do not commit `.env` or `data/*.db`. Demo firms: `app/seed.py` (ООО «Пример Гео», fake phones +7900..., city Брянск).
+
+## config.yaml
+```yaml
+city: Брянск
+lat: 53.2434
+lon: 34.3640
+zoom: 13
+providers: [2gis, yandex, google]
+browser:
+  headless: false
+  channel: chrome
+  window_size: "1920,1080"
+```
+
+## Install
+```
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# set DASHBOARD_PASSWORD and SESSION_SECRET
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Install Google Chrome (stable) on the machine. Playwright driver is enough, do not install bundled Chromium for collect.
+
+2GIS and Google collectors need system Chrome. Without Chrome they skip with a log, dashboard runs on seed data. Yandex works via HTTP only.
+
+## Constraints
+- Do not add Metrika, Turnstile, Magic UI, or CLAUDE.md
+- Do not commit live API keys, phones, or client names
+- Keep LICENSE author Сергей Ноздров
+- Cookie name: maps_session
+- No Catalog API, no Places API, no public website keys
+- Yandex HTTP parsing can break if page JSON structure moves
+- Google may return empty from datacenter IPs

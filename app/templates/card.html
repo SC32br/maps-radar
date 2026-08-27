@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{{ firm.name }} - Maps Radar</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>Maps Radar</strong>
+      <span>{{ site_host }}</span>
+    </div>
+    <nav>
+      <a href="/" class="btn-small">К списку</a>
+      <a href="/logout" class="btn-small">Выход</a>
+    </nav>
+  </header>
+
+  <main class="card-page">
+    <h1>{{ firm.name }}</h1>
+
+    <section class="firm-info">
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="label">Город:</span>
+          <span>{{ firm.city }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Запрос:</span>
+          <span>{{ firm.query or '' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Рубрика:</span>
+          <span>{{ firm.rubric or '' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Адрес:</span>
+          <span>{{ firm.address or '' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Телефон:</span>
+          <span>
+            {% if firm.phone %}
+            <a href="tel:{{ firm.phone }}">{{ firm.phone }}</a>
+            {% endif %}
+          </span>
+        </div>
+        {% if phones|length > 1 %}
+        <div class="info-row">
+          <span class="label">Другие телефоны:</span>
+          <span>
+            {% for p in phones[1:] %}
+            <a href="tel:{{ p }}">{{ p }}</a>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </span>
+        </div>
+        {% endif %}
+        <div class="info-row">
+          <span class="label">Сайт:</span>
+          <span>
+            {% if firm.website %}
+            <a href="{{ firm.website }}" target="_blank" rel="noopener">{{ firm.website }}</a>
+            {% endif %}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="label">Email:</span>
+          <span>
+            {% if firm.email %}
+            <a href="mailto:{{ firm.email }}">{{ firm.email }}</a>
+            {% endif %}
+          </span>
+        </div>
+        {% if emails|length > 1 %}
+        <div class="info-row">
+          <span class="label">Другие email:</span>
+          <span>
+            {% for e in emails[1:] %}
+            <a href="mailto:{{ e }}">{{ e }}</a>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </span>
+        </div>
+        {% endif %}
+        {% if firm.whatsapp %}
+        <div class="info-row">
+          <span class="label">WhatsApp:</span>
+          <span><a href="https://wa.me/{{ firm.whatsapp|replace('+', '') }}" target="_blank" rel="noopener">{{ firm.whatsapp }}</a></span>
+        </div>
+        {% endif %}
+        {% if socials %}
+        <div class="info-row">
+          <span class="label">Соцсети:</span>
+          <span>
+            {% for name, url in socials.items() %}
+            <a href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </span>
+        </div>
+        {% endif %}
+        <div class="info-row">
+          <span class="label">Рейтинг:</span>
+          <span>{% if firm.rating %}{{ firm.rating }} ({{ firm.reviews or 0 }} отзывов){% endif %}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Часы работы:</span>
+          <span>{{ firm.hours or '' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Источник:</span>
+          <span>{{ firm.source }}</span>
+        </div>
+        {% if firm.maps_url %}
+        <div class="info-row">
+          <span class="label">На карте:</span>
+          <span><a href="{{ firm.maps_url }}" target="_blank" rel="noopener">Открыть</a></span>
+        </div>
+        {% endif %}
+        {% if firm.lat and firm.lon %}
+        <div class="info-row">
+          <span class="label">Координаты:</span>
+          <span>{{ firm.lat }}, {{ firm.lon }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="status-section">
+      <h2>Статус</h2>
+      <form id="status-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>
+          Статус:
+          <select name="status" id="status-select">
+            {% for k, v in status_labels.items() %}
+            <option value="{{ k }}" {% if firm.status == k %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Заметки:
+          <textarea name="notes" rows="3">{{ firm.notes or '' }}</textarea>
+        </label>
+        <button type="submit" class="btn">Сохранить</button>
+        <span id="status-msg"></span>
+      </form>
+    </section>
+
+    <p class="meta">
+      Создано: {{ firm.created_at }}<br>
+      Обновлено: {{ firm.updated_at }}
+    </p>
+  </main>
+
+  <script>
+    const firmId = {{ firm.id }};
+    const csrf = "{{ csrf }}";
+
+    document.getElementById('status-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+
+      try {
+        const resp = await fetch(`/api/firms/${firmId}/status`, {
+          method: 'POST',
+          body: data,
+        });
+        const result = await resp.json();
+        if (result.ok) {
+          document.getElementById('status-msg').textContent = 'Сохранено';
+          setTimeout(() => {
+            document.getElementById('status-msg').textContent = '';
+          }, 2000);
+        } else {
+          document.getElementById('status-msg').textContent = 'Ошибка: ' + (result.error || 'unknown');
+        }
+      } catch (err) {
+        document.getElementById('status-msg').textContent = 'Ошибка сети';
+      }
+    });
+  </script>
+</body>
+</html>
